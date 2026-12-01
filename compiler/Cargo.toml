@@ -1,0 +1,16 @@
+[package]
+name = "compiler"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+common = { path = "../common" }
+
+hal = { path = "../hal" }
+
+[dev-dependencies]
+memmap2 = "0.9"
+proptest = "1.12"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

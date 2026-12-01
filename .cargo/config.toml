@@ -1,0 +1,6 @@
+[alias]
+image = "bootimage --manifest-path kernel/Cargo.toml --target x86_64-unknown-none"
+
+[target.x86_64-unknown-none]
+rustflags = ["-C", "relocation-model=static", "-C", "link-arg=--image-base=0x200000"]
+runner = "bootimage runner"

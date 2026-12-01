@@ -1,0 +1,11 @@
+fn paint() {
+    let mut i = 0;
+    while i < 16 {
+        kdraw(32 + i, 12, 48 + (i % 2) * 32);
+        i = i + 1;
+    }
+}
+fn main() {
+    paint();
+    kprint(16);
+}

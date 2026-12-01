@@ -1,0 +1,50 @@
+name: CompOS
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: "0"
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup component add clippy rustfmt
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo clippy --locked -p kernel --target x86_64-unknown-none -- -D warnings
+  host-tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked -p common -p compiler -p hal
+  kani-verify:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        crate: [common, compiler]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: model-checking/kani-github-action@v1
+        with:
+          args: -p ${{ matrix.crate }}
+  qemu-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 python3-matplotlib
+      - run: cargo +stable install bootimage --version 0.10.3 --locked
+      - run: cargo test --locked -p kernel --features qemu-tests --test guest --target x86_64-unknown-none -Zpanic-abort-tests
+      - run: cargo image --release
+      - run: python3 scripts/capture_demo.py --release
+      - run: /usr/bin/python3 scripts/plot_benchmarks.py target/bench.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-report
+          path: |
+            docs/charts/*.png
+            target/bench.log

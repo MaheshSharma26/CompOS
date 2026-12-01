@@ -1,0 +1,8 @@
+fn main() {
+    let mut x = 0;
+    while x < 80 {
+        kdraw(x, 12, 64);
+        x = x + 1;
+    }
+    kprint_bool(true);
+}

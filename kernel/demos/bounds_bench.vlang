@@ -1,0 +1,11 @@
+fn main() {
+    let mut a = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    let mut i = 0;
+    let mut sum = 0;
+    while i < 16 {
+        a[i] = i + 1;
+        sum = sum + a[i];
+        i = i + 1;
+    }
+    kprint(sum);
+}

@@ -1,0 +1,4 @@
+fn main() {
+    let values = [3, 2, 0];
+    kprint(10 / values[2]);
+}

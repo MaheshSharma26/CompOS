@@ -1,0 +1,10 @@
+[workspace]
+members = ["common", "compiler", "hal", "kernel"]
+default-members = ["common", "compiler"]
+resolver = "2"
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
